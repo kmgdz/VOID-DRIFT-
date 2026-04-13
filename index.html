@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="x-ogp-key" content="e0b78b21-e933-45a4-8840-0030a939afdc" id="ogp-key-meta" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>VOID DRIFT</title>
+<style>
+:root{
+  --void:#000008;
+  --deep:#00001c;
+  --mid:#00012e;
+  --glow:#44aaff;
+  --teal:#00ffcc;
+  --blood:#ff2040;
+  --gold:#ffcc44;
+  --beam:#ff7700;
+  --purple:#cc44ff;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--void);overflow:hidden;width:100vw;height:100vh;
+  font-family:Impact,'Arial Narrow',sans-serif;}
+canvas{display:block;position:fixed;inset:0;}
+
+/* SCREENS */
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;z-index:100;transition:opacity .6s;}
+.screen.hidden{opacity:0;pointer-events:none;}
+
+/* ── START ── */
+#start-screen{background:linear-gradient(180deg,#000008 0%,#00001c 45%,#00012e 80%,#000840 100%);}
+.stars-css{position:absolute;inset:0;overflow:hidden;}
+.s-star{position:absolute;border-radius:50%;background:#fff;animation:sTwinkle ease-in-out infinite alternate;}
+@keyframes sTwinkle{from{opacity:.1;transform:scale(.8)}to{opacity:1;transform:scale(1.2)}}
+
+.title-block{position:relative;z-index:2;text-align:center;}
+.title-eyebrow{font-family:'Trebuchet MS',sans-serif;font-weight:300;font-style:italic;
+  font-size:clamp(10px,1.7vw,15px);letter-spacing:10px;
+  color:rgba(68,170,255,.5);text-transform:uppercase;margin-bottom:10px;}
+.title-main{font-size:clamp(64px,15vw,138px);color:#fff;line-height:.82;letter-spacing:6px;
+  text-shadow:0 0 55px rgba(68,170,255,.5),0 0 110px rgba(40,100,255,.22);}
+.title-accent{color:var(--glow);
+  text-shadow:0 0 24px var(--glow),0 0 70px rgba(68,170,255,.6),0 0 140px rgba(40,80,255,.3);}
+.title-sub{font-family:'Trebuchet MS',sans-serif;font-weight:300;
+  font-size:clamp(10px,1.8vw,15px);color:rgba(255,255,255,.26);
+  letter-spacing:7px;margin-top:12px;text-transform:uppercase;}
+.title-funny{font-family:'Trebuchet MS',sans-serif;font-style:italic;
+  font-size:clamp(9px,1.4vw,13px);color:rgba(255,200,100,.4);
+  letter-spacing:3px;margin-top:6px;}
+
+.best-row{position:relative;z-index:2;margin-top:24px;
+  font-family:'Trebuchet MS',sans-serif;font-size:clamp(10px,1.6vw,14px);
+  color:rgba(68,170,255,.42);letter-spacing:4px;}
+.best-row span{color:var(--gold);}
+
+.start-btn{position:relative;z-index:2;margin-top:28px;padding:15px 55px;
+  background:transparent;border:1px solid rgba(68,170,255,.52);color:var(--glow);
+  font-family:Impact,'Arial Narrow',sans-serif;font-size:clamp(16px,3vw,26px);
+  letter-spacing:8px;cursor:pointer;transition:all .3s;text-transform:uppercase;
+  box-shadow:0 0 26px rgba(68,170,255,.1),inset 0 0 26px rgba(68,170,255,.04);}
+.start-btn:hover{background:rgba(68,170,255,.09);
+  box-shadow:0 0 55px rgba(68,170,255,.32),inset 0 0 42px rgba(68,170,255,.1);}
+.ctrl-hint{position:relative;z-index:2;margin-top:14px;
+  font-family:'Trebuchet MS',sans-serif;font-size:clamp(8px,1.3vw,12px);
+  color:rgba(255,255,255,.15);letter-spacing:3px;}
+
+/* ── GAME OVER ── */
+#gameover-screen{background:rgba(0,0,8,.96);backdrop-filter:blur(20px);}
+.go-label{font-family:'Trebuchet MS',sans-serif;font-style:italic;
+  font-size:clamp(11px,1.8vw,15px);color:rgba(255,30,50,.55);letter-spacing:7px;margin-bottom:6px;}
+.go-title{font-size:clamp(40px,9vw,90px);color:var(--blood);letter-spacing:4px;
+  text-shadow:0 0 28px var(--blood),0 0 80px rgba(255,0,30,.28);
+  animation:goShk .45s ease-out;}
+@keyframes goShk{
+  0%{transform:translate(-8px,0)}20%{transform:translate(8px,0)}
+  40%{transform:translate(-4px,0)}60%{transform:translate(4px,0)}100%{transform:none}}
+.go-dist-label{font-family:'Trebuchet MS',sans-serif;font-size:clamp(9px,1.4vw,13px);
+  color:rgba(68,170,255,.4);letter-spacing:5px;text-transform:uppercase;margin-top:10px;display:block;}
+.go-dist{font-size:clamp(46px,10vw,100px);color:var(--glow);
+  text-shadow:0 0 22px var(--glow);line-height:1;margin:4px 0 8px;}
+.go-epitaph{font-family:'Trebuchet MS',sans-serif;font-style:italic;
+  font-size:clamp(11px,1.8vw,16px);color:rgba(255,200,100,.55);
+  letter-spacing:2px;margin-bottom:8px;}
+.go-stats{display:flex;gap:30px;justify-content:center;margin-bottom:10px;}
+.go-stat{font-family:'Trebuchet MS',sans-serif;font-size:clamp(10px,1.5vw,13px);
+  color:rgba(255,255,255,.26);letter-spacing:2px;text-align:center;}
+.go-stat strong{display:block;font-family:Impact,'Arial Narrow',sans-serif;
+  font-size:clamp(16px,2.8vw,26px);color:rgba(255,255,255,.62);letter-spacing:2px;}
+.go-record{font-size:clamp(12px,1.8vw,17px);color:var(--gold);
+  text-shadow:0 0 14px var(--gold);letter-spacing:5px;margin-bottom:22px;
+  animation:recPop .4s cubic-bezier(.34,1.56,.64,1);}
+@keyframes recPop{from{transform:scale(0)}to{transform:scale(1)}}
+.go-msg{font-family:'Trebuchet MS',sans-serif;font-style:italic;
+  font-size:clamp(12px,1.9vw,16px);color:rgba(255,255,255,.28);
+  letter-spacing:2px;margin-bottom:26px;text-align:center;padding:0 20px;}
+.go-btn{padding:12px 46px;background:transparent;border:1px solid rgba(68,170,255,.42);
+  color:var(--glow);font-family:Impact,'Arial Narrow',sans-serif;
+  font-size:clamp(14px,2.4vw,22px);letter-spacing:6px;cursor:pointer;
+  transition:all .3s;text-transform:uppercase;}
+.go-btn:hover{background:rgba(68,170,255,.09);box-shadow:0 0 32px rgba(68,170,255,.2);}
+
+/* ── HUD ── */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:50;}
+
+#top-bar{position:absolute;top:0;left:0;right:0;display:flex;
+  justify-content:space-between;align-items:flex-start;padding:16px 20px;}
+#hud-lives-wrap{display:flex;flex-direction:column;gap:3px;}
+#hud-lives-label{font-family:'Trebuchet MS',sans-serif;font-size:clamp(7px,1vw,10px);
+  color:rgba(68,170,255,.35);letter-spacing:3px;text-transform:uppercase;}
+#hud-lives{font-size:clamp(14px,2.2vw,20px);letter-spacing:4px;}
+
+#hud-score-wrap{text-align:center;}
+#hud-score{font-size:clamp(20px,3.5vw,36px);color:var(--gold);
+  text-shadow:0 0 14px var(--gold);letter-spacing:3px;line-height:1;}
+#hud-score-label{font-family:'Trebuchet MS',sans-serif;font-size:clamp(7px,1vw,10px);
+  color:rgba(255,200,50,.32);letter-spacing:4px;text-transform:uppercase;}
+
+#hud-best-wrap{text-align:right;}
+#hud-best-label{font-family:'Trebuchet MS',sans-serif;font-size:clamp(7px,1vw,10px);
+  color:rgba(255,255,255,.18);letter-spacing:2px;}
+#hud-best-val{font-family:'Trebuchet MS',sans-serif;font-size:clamp(9px,1.3vw,12px);
+  color:rgba(255,255,255,.18);letter-spacing:2px;}
+
+/* Depth bar — left vertical (same as Deep Escape) */
+#depth-bar-wrap{position:absolute;left:18px;top:50%;transform:translateY(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:8px;}
+#depth-label{font-family:'Trebuchet MS',sans-serif;font-size:clamp(7px,1vw,10px);
+  color:rgba(68,170,255,.38);letter-spacing:3px;writing-mode:vertical-rl;text-transform:uppercase;}
+#depth-track{width:3px;height:min(200px,28vh);background:rgba(68,170,255,.08);
+  border-radius:2px;position:relative;overflow:hidden;}
+#depth-fill{position:absolute;bottom:0;left:0;right:0;
+  background:linear-gradient(to top,var(--blood),var(--gold),var(--glow));
+  border-radius:2px;transition:height .3s;}
+#depth-val{font-size:clamp(18px,3.2vw,32px);color:var(--glow);
+  text-shadow:0 0 12px var(--glow);letter-spacing:2px;text-align:center;}
+#depth-unit{font-family:'Trebuchet MS',sans-serif;font-size:clamp(7px,1vw,10px);
+  color:rgba(68,170,255,.38);letter-spacing:3px;}
+
+/* Beam warning (same as hook-warn) */
+#beam-warn{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  font-family:'Trebuchet MS',sans-serif;font-weight:600;
+  font-size:clamp(12px,2vw,19px);color:var(--beam);letter-spacing:6px;
+  text-shadow:0 0 22px var(--beam);text-transform:uppercase;
+  opacity:0;transition:opacity .2s;text-align:center;pointer-events:none;}
+
+/* UFO taunt message */
+#ufo-taunt{position:absolute;top:18%;left:50%;transform:translateX(-50%);
+  font-family:'Trebuchet MS',sans-serif;font-style:italic;
+  font-size:clamp(11px,1.8vw,16px);color:rgba(255,120,0,.7);
+  letter-spacing:2px;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none;
+  text-shadow:0 0 12px var(--beam);}
+
+/* Zone label */
+#zone-label{position:absolute;bottom:20px;right:18px;
+  font-family:'Trebuchet MS',sans-serif;font-style:italic;
+  font-size:clamp(9px,1.4vw,13px);color:rgba(255,255,255,.18);
+  letter-spacing:3px;text-align:right;}
+
+/* Power-up tags (same as Deep Escape) */
+#pu-status{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:8px;}
+.pu-tag{font-family:'Trebuchet MS',sans-serif;font-weight:600;
+  font-size:clamp(9px,1.4vw,12px);padding:4px 14px;border:1px solid currentColor;
+  letter-spacing:2px;opacity:0;transition:opacity .3s;text-transform:uppercase;}
+.pu-tag.show{opacity:1;}
+
+/* Float text */
+.float-txt{position:fixed;pointer-events:none;z-index:200;
+  font-family:'Trebuchet MS',sans-serif;font-weight:600;letter-spacing:3px;
+  animation:floatUp .9s forwards;}
+@keyframes floatUp{
+  0%{opacity:1;transform:translateY(0) scale(1.12)}
+  100%{opacity:0;transform:translateY(-60px) scale(.76)}}
+
+/* Touch */
+#touch-ctrl{position:fixed;inset:0;display:none;pointer-events:none;z-index:60;}
+#touch-hint{position:absolute;bottom:88px;left:50%;transform:translateX(-50%);
+  font-family:'Trebuchet MS',sans-serif;font-size:11px;
+  color:rgba(255,255,255,.12);letter-spacing:3px;text-align:center;}
+@media(pointer:coarse){#touch-ctrl{display:block;}}
+</style>
+</head>
+<body>
+
+<!-- START -->
+<div class="screen" id="start-screen">
+  <div class="stars-css" id="stars-css"></div>
+  <div class="title-block">
+    <div class="title-eyebrow">The Universe Wants You Dead</div>
+    <div class="title-main">VOID<br><span class="title-accent">DRIFT</span></div>
+    <div class="title-sub">Fly. Panic. Survive. Repeat.</div>
+    <div class="title-funny">featuring an unreasonably persistent UFO</div>
+  </div>
+  <div class="best-row">personal best &nbsp;<span id="start-best">0</span> ly</div>
+  <button class="start-btn" id="start-btn">LAUNCH (good luck)</button>
+  <div class="ctrl-hint">move mouse / drag finger · steer the ship · dodge everything · pray</div>
+</div>
+
+<!-- GAME OVER -->
+<div class="screen hidden" id="gameover-screen">
+  <div class="go-label">— abducted —</div>
+  <div class="go-title" id="go-title">CAUGHT</div>
+  <span class="go-dist-label">light-years travelled</span>
+  <div class="go-dist" id="go-dist">0</div>
+  <div class="go-epitaph" id="go-epitaph">"They said space was peaceful."</div>
+  <div class="go-stats">
+    <div class="go-stat"><strong id="go-score-val">0</strong>score</div>
+    <div class="go-stat"><strong id="go-survived">0s</strong>survived</div>
+    <div class="go-stat"><strong id="go-zone-val">1</strong>zone</div>
+  </div>
+  <div class="go-record hidden" id="go-record">▲ NEW RECORD — THE VOID FEARS YOU</div>
+  <div class="go-msg" id="go-msg">The tractor beam got you. Again.</div>
+  <button class="go-btn" id="restart-btn">TRY AGAIN (you won't escape)</button>
+</div>
+
+<!-- HUD -->
+<div id="hud">
+  <div id="top-bar">
+    <div id="hud-lives-wrap">
+      <div id="hud-lives-label">Hull</div>
+      <div id="hud-lives">● ● ●</div>
+    </div>
+    <div id="hud-score-wrap">
+      <div id="hud-score">0</div>
+      <div id="hud-score-label">Score</div>
+    </div>
+    <div id="hud-best-wrap">
+      <div id="hud-best-label">BEST</div>
+      <div id="hud-best-val">0 ly</div>
+    </div>
+  </div>
+  <div id="depth-bar-wrap">
+    <div id="depth-label">Distance</div>
+    <div id="depth-track"><div id="depth-fill" style="height:0%"></div></div>
+    <div id="depth-val">0</div>
+    <div id="depth-unit">ly</div>
+  </div>
+  <div id="beam-warn">⚠ TRACTOR BEAM ⚠</div>
+  <div id="ufo-taunt"></div>
+  <div id="pu-status">
+    <div class="pu-tag" id="pu-cloak"  style="color:#cc88ff;">CLOAK</div>
+    <div class="pu-tag" id="pu-boost"  style="color:#00ffcc;">BOOST</div>
+    <div class="pu-tag" id="pu-shield" style="color:#ffcc44;">SHIELDS</div>
+  </div>
+  <div id="zone-label">SECTOR ALPHA</div>
+</div>
+<div id="touch-ctrl"><div id="touch-hint">DRAG TO STEER</div></div>
+
+<canvas id="c"></canvas>
+<script>
+'use strict';
+// ═══════════════════════════════════════════════════════════
+//  VOID DRIFT — Deep Escape style, space, funny
+//  Mouse/touch steering · UFO tractor beam pursuer · 5 zones
+//  Shrinking visibility · Heartbeat · All Deep Escape systems
+//  Zero CDN dependencies · meta tag line 4
+// ═══════════════════════════════════════════════════════════
+
+const canvas=document.getElementById('c');
+const ctx=canvas.getContext('2d');
+let W,H,CX,CY;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;CX=W/2;CY=H/2;}
+window.addEventListener('resize',resize); resize();
+
+// ── ZONES (mirrors Deep Escape depth zones exactly) ───────
+const ZONES=[
+  {name:'SECTOR ALPHA',  maxDist:200,  bgTop:'#000008',bgBot:'#00001c', visR:290, ufoSpd:1.1},
+  {name:'SECTOR BETA',   maxDist:500,  bgTop:'#00000e',bgBot:'#000018', visR:230, ufoSpd:1.7},
+  {name:'NEBULA FIELD',  maxDist:1000, bgTop:'#060010',bgBot:'#0a0018', visR:170, ufoSpd:2.3},
+  {name:'DARK MATTER',   maxDist:1800, bgTop:'#0a0008',bgBot:'#120005', visR:115, ufoSpd:3.0},
+  {name:'THE VOID',      maxDist:9999, bgTop:'#050005',bgBot:'#080008', visR:75,  ufoSpd:3.8},
+];
+
+// Funny UFO taunts (like chef in Cluck & Run)
+const UFO_TAUNTS=[
+  '"Resistance is futile, little ship 🛸"',
+  '"We just want to STUDY you. Mostly."',
+  '"Your fuel readings are... delicious."',
+  '"Our probe has been calibrated. Hehe."',
+  '"You cannot outrun the beam. We have snacks."',
+  '"This is not personal. It IS personal."',
+  '"Your species is so... squishable."',
+  '"We have been following you since Tuesday."',
+  '"Surrender now and we will return most of you."',
+  '"BEEP BOOP — that means gotcha in alien."',
+];
+
+// Funny death titles
+const DEATH_TITLES=['CAUGHT','ABDUCTED','ZAPPED','PROBED','VAPORIZED'];
+const DEATH_EPITAPHS=[
+  '"They said space was peaceful."',
+  '"Should have stayed on Earth."',
+  '"The aliens were NOT friendly."',
+  '"At least it was quick. Mostly."',
+  '"The void giveth. The void taketh."',
+];
+const DEATH_MSGS=[
+  'The tractor beam got you. Again.',
+  'They promised to return you. Eventually.',
+  'Space exploration was a mistake.',
+  'You flew bravely into the darkness. And got beamed.',
+  'The void is patient. You were not.',
+];
+
+// ── Audio (mirrors Deep Escape) ───────────────────────────
+const AC=new(window.AudioContext||window.webkitAudioContext)();
+const MG=AC.createGain(); MG.gain.value=.5; MG.connect(AC.destination);
+
+function tone(f,d,type='sine',v=.2,f2=null){
+  const o=AC.createOscillator(),g=AC.createGain();
+  o.type=type; o.frequency.setValueAtTime(f,AC.currentTime);
+  if(f2) o.frequency.exponentialRampToValueAtTime(f2,AC.currentTime+d);
+  g.gain.setValueAtTime(v,AC.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);
+  o.connect(g); g.connect(MG); o.start(); o.stop(AC.currentTime+d);
+}
+
+// Ambient drone (mirrors fish game drone)
+let droneNodes=[];
+function startDrone(){
+  stopDrone();
+  [[40,.05],[62,.032],[84,.018]].forEach(([f,v],i)=>{
+    const o=AC.createOscillator(),g=AC.createGain(),filt=AC.createBiquadFilter();
+    o.type='sine'; o.frequency.value=f;
+    filt.type='lowpass'; filt.frequency.value=220;
+    g.gain.value=v;
+    o.connect(filt); filt.connect(g); g.connect(MG); o.start();
+    droneNodes.push(o,g);
+  });
+}
+function stopDrone(){droneNodes.forEach(n=>{try{n.stop?n.stop():n.gain.value=0;}catch(e){}});droneNodes=[];}
+function updateDronePitch(d){
+  if(droneNodes[0]) droneNodes[0].frequency.setTargetAtTime(Math.max(20,40-d/80),AC.currentTime,.5);
+}
+
+// Heartbeat (same as Deep Escape hook proximity)
+let hbInterval=null;
+function startHeartbeat(rate){
+  if(hbInterval) clearInterval(hbInterval);
+  hbInterval=setInterval(()=>{
+    tone(50,.07,'sine',.34); setTimeout(()=>tone(42,.09,'sine',.24),115);
+  },rate);
+}
+function stopHeartbeat(){clearInterval(hbInterval);hbInterval=null;}
+
+const sfxCollect =()=>{tone(600,.06,'sine',.18);setTimeout(()=>tone(900,.08,'sine',.15),52);};
+const sfxHurt    =()=>{tone(130,.18,'sawtooth',.4,48);};
+const sfxDie     =()=>{tone(100,.5,'sawtooth',.46,30);setTimeout(()=>tone(60,.9,'triangle',.26),80);};
+const sfxPowerup =()=>{[400,600,900,1200].forEach((f,i)=>setTimeout(()=>tone(f,.1,'sine',.28),i*52));};
+const sfxZone    =()=>{tone(220,.3,'sine',.18,440);};
+const sfxBeam    =()=>{tone(300,.4,'sawtooth',.12,150);};
+
+// ── State ─────────────────────────────────────────────────
+let state='menu',dist,score,frm,lives,survived;
+let best=parseInt(localStorage.getItem('vdBest3')||'0');
+let zoneIdx=0,lastZoneIdx=-1;
+
+// Ship (= fish)
+let shipX,shipY,shipVx,shipVy;
+let mouseX,mouseY,touching=false,touchX,touchY;
+
+// UFO tractor beam (= hook)
+let ufoX,ufoY,ufoVx,ufoVy,ufoAnger;
+let ufoTauntT=0,ufoTauntMsg='',lastTauntTime=0;
+
+// Powerups
+let cloakT=0,boostT=0,shieldT=0;
+let shakeMag=0;
+let spawnTimer=0,orbTimer=0;
+
+// Arrays
+let obstacles=[],orbs=[],particles=[],bubbles=[];
+let bgParts=[],bgStars=[],bgNebula=[];
+
+// ── Utils ─────────────────────────────────────────────────
+const rand=(a,b)=>a+Math.random()*(b-a);
+const rInt=(a,b)=>Math.floor(rand(a,b+1));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+const d2=(ax,ay,bx,by)=>Math.sqrt((ax-bx)**2+(ay-by)**2);
+const randFrom=a=>a[Math.floor(Math.random()*a.length)];
+
+// ── Background init ───────────────────────────────────────
+function initBg(){
+  bgParts=[];
+  for(let i=0;i<130;i++) bgParts.push({
+    x:rand(0,W),y:rand(0,H),r:rand(.3,2.2),alpha:rand(.05,.3),
+    spd:rand(.12,.55),drift:rand(-.18,.18),
+    col:Math.random()<.2?`hsl(${rInt(180,280)},80%,72%)`:'#fff'
+  });
+  bgStars=[];
+  for(let i=0;i<320;i++) bgStars.push({
+    x:rand(0,W),y:rand(0,H),r:rand(.15,2.1),
+    alpha:rand(.1,.95),t:rand(0,Math.PI*2),spd:rand(.001,.006),
+    col:Math.random()<.15?`hsl(${rInt(180,280)},70%,80%)`:'#fff'
+  });
+  bgNebula=[];
+  for(let i=0;i<5;i++) bgNebula.push({
+    x:rand(0,W),y:rand(0,H),
+    rx:rand(140,300),ry:rand(90,200),
+    hue:rInt(180,300),alpha:rand(.03,.1)
+  });
+}
+
+// ── Draw background ───────────────────────────────────────
+function drawBg(){
+  const z=ZONES[zoneIdx];
+  const bg=ctx.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,z.bgTop); bg.addColorStop(1,z.bgBot);
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+
+  // Nebula
+  bgNebula.forEach(n=>{
+    const mx=Math.max(n.rx,n.ry);
+    const g=ctx.createRadialGradient(n.x,n.y,0,n.x,n.y,mx);
+    g.addColorStop(0,`hsla(${n.hue},70%,32%,${n.alpha})`);
+    g.addColorStop(1,`hsla(${n.hue},70%,32%,0)`);
+    ctx.fillStyle=g;
+    ctx.save(); ctx.scale(n.rx/mx,n.ry/mx);
+    ctx.beginPath(); ctx.arc(n.x*(mx/n.rx),n.y*(mx/n.ry),mx,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+  });
+
+  // Stars
+  bgStars.forEach(s=>{
+    s.t+=s.spd;
+    const a=s.alpha*(.5+Math.sin(s.t)*.5);
+    ctx.fillStyle=s.col==='#fff'?`rgba(255,255,255,${a})`:`${s.col.slice(0,-1).replace('hsl','hsla')},${a})`;
+    ctx.shadowBlur=s.r>1.5?5:0; ctx.shadowColor=s.col;
+    ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fill(); ctx.shadowBlur=0;
+  });
+
+  // Drifting dust/particles (= plankton in fish game)
+  bgParts.forEach(p=>{
+    p.y-=p.spd*.32; p.x+=p.drift;
+    if(p.y<-8){p.y=H+8; p.x=rand(0,W);}
+    ctx.globalAlpha=p.alpha*(.38+Math.sin(frm*.04+p.x)*.62);
+    ctx.fillStyle=p.col; ctx.shadowBlur=3; ctx.shadowColor=p.col;
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill(); ctx.shadowBlur=0;
+  });
+  ctx.globalAlpha=1;
+
+  // Caustic light ripples (fades in deep zones — same as fish game)
+  const causticA=Math.max(0,.52-zoneIdx*.11);
+  if(causticA>0){
+    ctx.globalAlpha=causticA;
+    for(let i=0;i<4;i++){
+      const rx=CX+Math.sin(frm*.005+i*1.4)*W*.36;
+      const rw=26+Math.sin(frm*.003+i)*18;
+      const rg=ctx.createLinearGradient(rx,0,rx,H*.62);
+      rg.addColorStop(0,'rgba(68,170,255,.1)'); rg.addColorStop(1,'rgba(40,100,255,0)');
+      ctx.fillStyle=rg;
+      ctx.beginPath(); ctx.moveTo(rx-rw,0); ctx.lineTo(rx+rw,0);
+      ctx.lineTo(rx+rw*.35,H*.62); ctx.lineTo(rx-rw*.35,H*.62); ctx.closePath(); ctx.fill();
+    }
+    ctx.globalAlpha=1;
+  }
+
+  // Vignette darkness
+  const vig=ctx.createRadialGradient(CX,CY,0,CX,CY,Math.max(W,H)*.74);
+  vig.addColorStop(0,'transparent'); vig.addColorStop(1,'rgba(0,0,8,.78)');
+  ctx.fillStyle=vig; ctx.fillRect(0,0,W,H);
+}
+
+// ── Visibility circle (same as fish game lightR) ──────────
+function drawVisibility(){
+  const vr=ZONES[zoneIdx].visR*(shieldT>0?1.22:1);
+  const dark=ctx.createRadialGradient(shipX,shipY,vr*.28,shipX,shipY,vr*2.35);
+  dark.addColorStop(0,'rgba(0,0,8,0)');
+  dark.addColorStop(.68,'rgba(0,0,8,.36)');
+  dark.addColorStop(1,'rgba(0,0,8,.95)');
+  ctx.fillStyle=dark; ctx.fillRect(0,0,W,H);
+}
+
+// ── Draw SHIP (sleek + funny panic eyes) ──────────────────
+function drawShip(x,y,vx,vy,shield,cloak,f){
+  const angle=Math.atan2(vy,vx);
+  const waggle=Math.sin(f*.22)*.08;
+  ctx.save(); ctx.translate(x,y); ctx.rotate(angle+waggle);
+  if(cloak>0) ctx.globalAlpha=Math.max(.15,cloak/200);
+
+  // Engine glow
+  const eg=ctx.createRadialGradient(0,18,2,0,32,22);
+  eg.addColorStop(0,'rgba(68,200,255,.55)'); eg.addColorStop(1,'rgba(40,120,255,0)');
+  ctx.fillStyle=eg; ctx.beginPath(); ctx.arc(0,24,22,0,Math.PI*2); ctx.fill();
+
+  // Shield bubble
+  if(shield>0&&shield<300){
+    const sr=28+Math.sin(f*.16)*4;
+    ctx.strokeStyle=`rgba(100,210,255,${.38+Math.sin(f*.2)*.14})`;
+    ctx.lineWidth=1.8; ctx.shadowBlur=14; ctx.shadowColor='#4af';
+    ctx.beginPath(); ctx.arc(0,-2,sr,0,Math.PI*2); ctx.stroke(); ctx.shadowBlur=0;
+  }
+
+  ctx.shadowBlur=14; ctx.shadowColor='rgba(68,170,255,.4)';
+
+  // Wings
+  ctx.fillStyle='#1a3860';
+  ctx.beginPath(); ctx.moveTo(-4,5); ctx.lineTo(-17,15); ctx.lineTo(-9,-2); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(4,5); ctx.lineTo(17,15); ctx.lineTo(9,-2); ctx.closePath(); ctx.fill();
+
+  // Hull
+  const hull=ctx.createLinearGradient(0,-20,0,12);
+  hull.addColorStop(0,'#c8daf0'); hull.addColorStop(.5,'#88aad0'); hull.addColorStop(1,'#4870a0');
+  ctx.fillStyle=hull;
+  ctx.beginPath(); ctx.moveTo(0,-22); ctx.lineTo(11,11); ctx.lineTo(0,7); ctx.lineTo(-11,11); ctx.closePath();
+  ctx.fill(); ctx.strokeStyle='rgba(160,210,255,.35)'; ctx.lineWidth=1; ctx.stroke();
+
+  // Cockpit windshield
+  ctx.fillStyle='rgba(100,180,255,.4)';
+  ctx.beginPath(); ctx.ellipse(0,-7,5,9,0,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='rgba(160,220,255,.6)'; ctx.lineWidth=1; ctx.stroke();
+
+  // Pilot (tiny panicking figure inside cockpit)
+  ctx.shadowBlur=0;
+  // Head
+  ctx.fillStyle='#ffd090';
+  ctx.beginPath(); ctx.arc(0,-9,2.5,0,Math.PI*2); ctx.fill();
+  // Panic eyes (get bigger near UFO)
+  const ufoCloseness=clamp(1-d2(x,y,ufoX,ufoY)/300,0,1);
+  const eyeSz=.9+ufoCloseness*.7;
+  ctx.fillStyle='#000';
+  ctx.beginPath(); ctx.arc(-.9,-9.3,eyeSz,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(.9,-9.3,eyeSz,0,Math.PI*2); ctx.fill();
+  // Sweat drop when scared
+  if(ufoCloseness>.5){
+    ctx.fillStyle='rgba(100,200,255,.8)';
+    ctx.beginPath(); ctx.arc(2,-7.5,.8,0,Math.PI*2); ctx.fill();
+  }
+
+  // Engine nozzles
+  ctx.fillStyle='#223';
+  [[-4,10],[4,10]].forEach(([nx,ny])=>{
+    ctx.beginPath(); ctx.arc(nx,ny,2.5,0,Math.PI*2); ctx.fill();
+    const ng=ctx.createRadialGradient(nx,ny+3,0,nx,ny+3,9);
+    ng.addColorStop(0,'rgba(68,200,255,.8)'); ng.addColorStop(1,'rgba(68,136,255,0)');
+    ctx.fillStyle=ng; ctx.beginPath(); ctx.arc(nx,ny+5,9,0,Math.PI*2); ctx.fill();
+  });
+
+  ctx.globalAlpha=1; ctx.restore();
+}
+
+// ── Draw UFO (replaces hook — funny alien spacecraft) ─────
+function drawUFO(x,y){
+  ctx.save(); ctx.translate(x,y);
+  const wobble=Math.sin(frm*.12)*.06;
+  ctx.rotate(wobble);
+
+  // Tractor beam cone (= fishing line going up)
+  if(ufoAnger>0){
+    const bAlpha=.15+Math.sin(frm*.25)*.08;
+    const beamGrad=ctx.createLinearGradient(0,14,0,H);
+    beamGrad.addColorStop(0,`rgba(255,140,0,${bAlpha+ufoAnger*.1})`);
+    beamGrad.addColorStop(.5,`rgba(255,100,0,${bAlpha*.4})`);
+    beamGrad.addColorStop(1,'rgba(255,80,0,0)');
+    ctx.fillStyle=beamGrad;
+    ctx.beginPath();
+    ctx.moveTo(-20,14); ctx.lineTo(20,14);
+    ctx.lineTo(H*.7,H); ctx.lineTo(-H*.7,H); ctx.closePath(); ctx.fill();
+    // Beam scan ring
+    const scanY=(frm*3)%H;
+    ctx.strokeStyle=`rgba(255,180,0,${.1+ufoAnger*.08})`;
+    ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(-scanY*.38,scanY); ctx.lineTo(scanY*.38,scanY); ctx.stroke();
+  }
+
+  // UFO glow
+  const pr=26+Math.sin(frm*.18)*6+ufoAnger*12;
+  const pg=ctx.createRadialGradient(0,0,4,0,0,pr);
+  pg.addColorStop(0,`rgba(255,130,0,${.35+ufoAnger*.32})`);
+  pg.addColorStop(1,'rgba(255,80,0,0)');
+  ctx.fillStyle=pg; ctx.beginPath(); ctx.arc(0,0,pr,0,Math.PI*2); ctx.fill();
+
+  // Main saucer disc
+  ctx.shadowBlur=16+ufoAnger*18; ctx.shadowColor='rgba(255,120,0,.7)';
+  ctx.fillStyle='#2a3044';
+  ctx.beginPath(); ctx.ellipse(0,2,38,12,0,0,Math.PI*2); ctx.fill();
+  // Disc rim highlight
+  ctx.strokeStyle='rgba(180,200,255,.4)'; ctx.lineWidth=1.5; ctx.stroke();
+  ctx.shadowBlur=0;
+
+  // Dome
+  ctx.fillStyle='rgba(160,220,255,.2)';
+  ctx.beginPath(); ctx.ellipse(0,-6,20,12,0,Math.PI,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='rgba(200,230,255,.4)'; ctx.lineWidth=1.2; ctx.stroke();
+
+  // Alien inside dome (tiny green head, waves mockingly)
+  const waveAngle=Math.sin(frm*.1)*.4;
+  ctx.fillStyle='#44cc44';
+  ctx.beginPath(); ctx.arc(0,-10,5,0,Math.PI*2); ctx.fill();
+  // Eyes
+  ctx.fillStyle='#000';
+  ctx.beginPath(); ctx.ellipse(-1.8,-10.5,1.2,1.8,0,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(1.8,-10.5,1.2,1.8,0,0,Math.PI*2); ctx.fill();
+  // Waving arm
+  ctx.strokeStyle='#44cc44'; ctx.lineWidth=1.5;
+  ctx.save(); ctx.translate(5,-9); ctx.rotate(waveAngle);
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(5,-3); ctx.stroke(); ctx.restore();
+
+  // Rotating lights on rim
+  for(let i=0;i<8;i++){
+    const la=(i/8)*Math.PI*2+frm*.06;
+    const lx=Math.cos(la)*30, ly=Math.sin(la)*9+2;
+    ctx.fillStyle=i%2===0?'rgba(255,100,0,.9)':'rgba(68,180,255,.9)';
+    ctx.shadowBlur=5; ctx.shadowColor=i%2===0?'#f60':'#4af';
+    ctx.beginPath(); ctx.arc(lx,ly,2.2,0,Math.PI*2); ctx.fill();
+  }
+  ctx.shadowBlur=0;
+
+  // UFO line going up (= fishing line in Deep Escape)
+  ctx.strokeStyle='rgba(255,140,0,.2)'; ctx.lineWidth=1.2; ctx.setLineDash([5,8]);
+  ctx.beginPath(); ctx.moveTo(0,-12); ctx.lineTo(0,-60); ctx.stroke(); ctx.setLineDash([]);
+
+  ctx.restore();
+}
+
+// ── Obstacles (like Deep Escape: 6 types) ─────────────────
+// asteroid, mine, debris, pulsar, satellite, blackhole
+function mkObs(x,y,r,vx,vy,type){
+  const sides=rInt(6,13);
+  const verts=[];
+  for(let i=0;i<sides;i++){
+    const a=(i/sides)*Math.PI*2, rv=r*rand(.58,1.1);
+    verts.push({x:Math.cos(a)*rv,y:Math.sin(a)*rv});
+  }
+  const hues={asteroid:rInt(20,50),mine:rInt(200,230),debris:rInt(240,280),
+    pulsar:rInt(270,310),satellite:rInt(160,200),blackhole:0};
+  const h=hues[type]||30;
+  return {type,x,y,vx,vy,r,verts,rot:0,rotV:rand(-.024,.024),anim:Math.random()*Math.PI*2,
+    alive:true,col:`hsla(${h},50%,58%,1)`,fill:`hsla(${h},28%,14%,1)`,glow:`hsla(${h},70%,55%,.45)`};
+}
+
+function spawnObs(){
+  const side=rInt(0,3);
+  let x,y,vx,vy;
+  const spd=rand(.45,1.5)+zoneIdx*.18;
+  if(side===0){x=rand(0,W);y=-55;vx=rand(-.5,.5);vy=spd;}
+  else if(side===1){x=W+55;y=rand(0,H);vx=-spd;vy=rand(-.3,.3);}
+  else if(side===2){x=rand(0,W);y=H+55;vx=rand(-.4,.4);vy=-spd;}
+  else{x=-55;y=rand(0,H);vx=spd;vy=rand(-.3,.3);}
+  const r=rand(13,36);
+  const pools=[
+    ['asteroid','asteroid','asteroid','mine','debris'],
+    ['asteroid','mine','mine','debris','satellite'],
+    ['asteroid','mine','debris','pulsar','satellite'],
+    ['mine','mine','pulsar','pulsar','debris','satellite'],
+    ['mine','pulsar','pulsar','blackhole','debris'],
+  ];
+  const pool=pools[Math.min(zoneIdx,4)];
+  obstacles.push(mkObs(x,y,r,vx,vy,randFrom(pool)));
+}
+
+function drawObs(o){
+  o.anim+=.045; o.rot+=o.rotV;
+  ctx.save(); ctx.translate(o.x,o.y); ctx.rotate(o.rot);
+  ctx.shadowBlur=o.r*.42; ctx.shadowColor=o.glow;
+
+  if(o.type==='mine'){
+    ctx.fillStyle='#1a2a38';
+    ctx.beginPath(); ctx.arc(0,0,o.r,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle='rgba(100,190,255,.62)'; ctx.lineWidth=1.8; ctx.stroke();
+    for(let i=0;i<8;i++){
+      const a=(i/8)*Math.PI*2+o.anim*.05;
+      ctx.strokeStyle='rgba(120,200,255,.5)'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.moveTo(Math.cos(a)*o.r,Math.sin(a)*o.r);
+      ctx.lineTo(Math.cos(a)*(o.r+7),Math.sin(a)*(o.r+7)); ctx.stroke();
+    }
+    if(Math.sin(o.anim*3.5)>.65){
+      ctx.fillStyle='rgba(100,200,255,.88)'; ctx.shadowBlur=10; ctx.shadowColor='#4af';
+      ctx.beginPath(); ctx.arc(0,0,3.5,0,Math.PI*2); ctx.fill();
+    }
+    // Funny label
+    ctx.shadowBlur=0; ctx.fillStyle='rgba(255,255,255,.35)';
+    ctx.font='bold 7px Impact'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('BOOM',0,1);
+  }
+  else if(o.type==='pulsar'){
+    const pr=o.r*(.65+Math.sin(o.anim*2)*.35);
+    ctx.strokeStyle='rgba(200,80,255,.72)'; ctx.lineWidth=2.5;
+    ctx.shadowBlur=14; ctx.shadowColor='rgba(200,80,255,.6)';
+    ctx.beginPath(); ctx.arc(0,0,pr,0,Math.PI*2); ctx.stroke();
+    ctx.strokeStyle='rgba(160,60,220,.3)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.arc(0,0,pr*1.5,0,Math.PI*2); ctx.stroke();
+    ctx.fillStyle='rgba(180,60,255,.12)';
+    ctx.beginPath(); ctx.arc(0,0,o.r,0,Math.PI*2); ctx.fill();
+    ctx.shadowBlur=0; ctx.fillStyle='rgba(220,120,255,.4)';
+    ctx.font='bold 7px Impact'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('ZAP',0,1);
+  }
+  else if(o.type==='satellite'){
+    // Broken old satellite (funny)
+    ctx.strokeStyle='rgba(180,200,160,.6)'; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(-o.r,0); ctx.lineTo(o.r,0); ctx.stroke();
+    ctx.beginPath(); ctx.rect(-5,-5,10,10); ctx.stroke();
+    ctx.fillStyle='rgba(100,140,100,.3)'; ctx.fill();
+    // Solar panels (broken)
+    ctx.fillStyle='rgba(80,120,200,.55)';
+    ctx.fillRect(-o.r,-4,o.r*.55,8); ctx.fillRect(o.r*.45,-4,o.r*.55,8);
+    ctx.fillStyle='rgba(255,255,255,.25)';
+    ctx.font='bold 6px Impact'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('NASA',0,1);
+    ctx.shadowBlur=0;
+  }
+  else if(o.type==='blackhole'){
+    // Tiny black hole (scary + funny)
+    const swirl=ctx.createRadialGradient(0,0,0,0,0,o.r);
+    swirl.addColorStop(0,'rgba(0,0,0,1)'); swirl.addColorStop(.5,'rgba(80,0,80,.8)');
+    swirl.addColorStop(1,'rgba(200,0,200,0)');
+    ctx.fillStyle=swirl; ctx.beginPath(); ctx.arc(0,0,o.r*1.5,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle='rgba(200,0,200,.5)'; ctx.lineWidth=1.5;
+    ctx.shadowBlur=20; ctx.shadowColor='rgba(180,0,180,.8)';
+    ctx.beginPath(); ctx.arc(0,0,o.r,0,Math.PI*2); ctx.stroke();
+    ctx.shadowBlur=0;
+    ctx.fillStyle='rgba(255,255,255,.3)';
+    ctx.font='bold 7px Impact'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('rip',0,1);
+  }
+  else{
+    // Asteroid / debris
+    ctx.fillStyle=o.fill;
+    ctx.beginPath(); o.verts.forEach((v,i)=>{i===0?ctx.moveTo(v.x,v.y):ctx.lineTo(v.x,v.y);}); ctx.closePath();
+    ctx.fill(); ctx.strokeStyle=o.col; ctx.lineWidth=1.8; ctx.stroke();
+    // Craters
+    ctx.shadowBlur=0; ctx.strokeStyle='rgba(0,0,0,.4)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.arc(o.r*.18,o.r*.1,o.r*.18,0,Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(-o.r*.28,o.r*.12,o.r*.12,0,Math.PI*2); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// ── Orbs (same as Deep Escape, spawn stationary not falling) ─
+const ORB_COLS={score:'#00ffcc',cloak:'#cc88ff',boost:'#00ddff',shield:'#ffcc44'};
+
+function spawnOrb(){
+  const types=['score','cloak','boost','shield'];
+  const w=[62,13,14,11];
+  let roll=Math.random()*100,type='score',acc=0;
+  for(let i=0;i<types.length;i++){acc+=w[i];if(roll<acc){type=types[i];break;}}
+  orbs.push({type,x:rand(80,W-80),y:rand(80,H-80),col:ORB_COLS[type],pulse:rand(0,Math.PI*2),alive:true});
+}
+
+function drawOrb(o){
+  o.pulse+=.07;
+  const pr=7+Math.sin(o.pulse)*3;
+  ctx.save(); ctx.translate(o.x,o.y);
+  const og=ctx.createRadialGradient(0,0,1,0,0,pr*2.8);
+  og.addColorStop(0,o.col+'cc'); og.addColorStop(1,o.col+'00');
+  ctx.fillStyle=og; ctx.beginPath(); ctx.arc(0,0,pr*2.8,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle=o.col; ctx.shadowBlur=18; ctx.shadowColor=o.col;
+  ctx.beginPath(); ctx.arc(0,0,pr,0,Math.PI*2); ctx.fill();
+  ctx.shadowBlur=0; ctx.restore();
+}
+
+// ── Particles + bubbles (= fish bubbles) ──────────────────
+function mkParts(x,y,n,col,spd=4){
+  for(let i=0;i<n;i++){
+    const a=Math.random()*Math.PI*2,s=rand(.5,spd);
+    particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rand(22,55),ml:55,col,sz:rand(2,6)});
+  }
+}
+function bloodCloud(x,y){mkParts(x,y,22,'rgba(255,80,120,.7)',5);mkParts(x,y,14,'#fff',3);}
+function sparkle(x,y,col){mkParts(x,y,14,col,4);}
+
+function addBubble(x,y){
+  bubbles.push({x,y,r:rand(2,7),vy:-rand(.7,2.2),vx:rand(-.4,.4),alpha:.45+Math.random()*.4,life:rand(55,160),ml:160});
+}
+
+function floatText(x,y,txt,col='#4af',sz=16){
+  const el=document.createElement('div');
+  el.className='float-txt'; el.textContent=txt;
+  el.style.cssText=`left:${x-55}px;top:${y-18}px;color:${col};font-size:${sz}px;`;
+  document.body.appendChild(el); setTimeout(()=>el.remove(),950);
+}
+
+// UFO taunt display
+function showTaunt(msg){
+  const el=document.getElementById('ufo-taunt');
+  el.textContent=msg; el.style.opacity='1';
+  setTimeout(()=>el.style.opacity='0',2800);
+}
+
+// ── HUD ───────────────────────────────────────────────────
+function updHUD(){
+  document.getElementById('hud-score').textContent=Math.floor(score);
+  document.getElementById('hud-best-val').textContent=Math.floor(best)+' ly';
+  document.getElementById('depth-val').textContent=Math.floor(dist);
+  document.getElementById('depth-fill').style.height=Math.min(100,(dist/1800)*100)+'%';
+  document.getElementById('zone-label').textContent=ZONES[zoneIdx].name;
+  const ll=document.getElementById('hud-lives');
+  ll.textContent='● '.repeat(lives).trim()||'—';
+  ll.style.color=lives<=1?'#f44':lives===2?'#fa4':'#4af';
+  document.getElementById('pu-cloak').classList.toggle('show',cloakT>0);
+  document.getElementById('pu-boost').classList.toggle('show',boostT>0);
+  document.getElementById('pu-shield').classList.toggle('show',shieldT>0&&shieldT<300);
+  // Beam warning + heartbeat (same logic as Deep Escape hook)
+  const bd=d2(shipX,shipY,ufoX,ufoY);
+  const warn=document.getElementById('beam-warn');
+  if(bd<165){warn.style.opacity='1';startHeartbeat(Math.max(200,800-Math.round((165-bd)*4)));}
+  else{warn.style.opacity='0';stopHeartbeat();}
+}
+
+// ── Reset / begin ─────────────────────────────────────────
+function reset(){
+  dist=0; score=0; frm=0; lives=3; survived=0;
+  zoneIdx=0; lastZoneIdx=-1; lastTauntTime=0;
+  shipX=CX; shipY=H*.35; shipVx=0; shipVy=0;
+  mouseX=CX; mouseY=H*.35;
+  ufoX=CX; ufoY=-60; ufoVx=0; ufoVy=0; ufoAnger=0;
+  cloakT=0; boostT=0; shieldT=0; shakeMag=0;
+  spawnTimer=0; orbTimer=0;
+  obstacles=[]; orbs=[]; particles=[]; bubbles=[];
+  initBg();
+}
+function begin(){
+  AC.resume(); reset(); state='playing';
+  document.getElementById('start-screen').classList.add('hidden');
+  document.getElementById('gameover-screen').classList.add('hidden');
+  startDrone();
+}
+function triggerDeath(){
+  if(state==='gameover') return;
+  state='gameover'; stopDrone(); stopHeartbeat(); sfxDie(); shakeMag=26;
+  bloodCloud(shipX,shipY);
+  const isRec=score>best;
+  if(isRec){best=Math.floor(score);localStorage.setItem('vdBest3',best);}
+  setTimeout(()=>{
+    const ti=randFrom(DEATH_TITLES), ep=randFrom(DEATH_EPITAPHS);
+    document.getElementById('go-title').textContent=ti;
+    document.getElementById('go-dist').textContent=Math.floor(dist)+' ly';
+    document.getElementById('go-epitaph').textContent=ep;
+    document.getElementById('go-score-val').textContent=Math.floor(score);
+    document.getElementById('go-survived').textContent=Math.floor(survived)+'s';
+    document.getElementById('go-zone-val').textContent=zoneIdx+1;
+    document.getElementById('go-record').classList.toggle('hidden',!isRec);
+    document.getElementById('go-msg').textContent=randFrom(DEATH_MSGS);
+    document.getElementById('start-best').textContent=Math.floor(best);
+    document.getElementById('gameover-screen').classList.remove('hidden');
+  },860);
+}
+function loseLife(){
+  if(state!=='playing') return;
+  if(shieldT>0&&shieldT<300){shieldT=0;sparkle(shipX,shipY,'#ffcc44');floatText(shipX,shipY-44,'SHIELDS DOWN','#ffcc44',14);return;}
+  lives--; sfxHurt(); shakeMag=18;
+  bloodCloud(shipX,shipY); floatText(shipX,shipY-44,'HULL BREACH','#ff2040',15);
+  shieldT=-28; // invincibility window (same as fish game)
+  if(lives<=0) triggerDeath();
+}
+
+// ── Input ─────────────────────────────────────────────────
+window.addEventListener('mousemove',e=>{mouseX=e.clientX;mouseY=e.clientY;});
+window.addEventListener('click',()=>AC.resume());
+canvas.addEventListener('touchstart',e=>{
+  touching=true;touchX=e.touches[0].clientX;touchY=e.touches[0].clientY;
+  AC.resume();if(state==='menu'||state==='gameover')begin();
+},{passive:true});
+canvas.addEventListener('touchmove',e=>{
+  touching=true;touchX=e.touches[0].clientX;touchY=e.touches[0].clientY;
+},{passive:true});
+canvas.addEventListener('touchend',()=>{touching=false;},{passive:true});
+document.getElementById('start-btn').addEventListener('click',()=>{AC.resume();begin();});
+document.getElementById('restart-btn').addEventListener('click',()=>{AC.resume();begin();});
+window.addEventListener('keydown',e=>{
+  if((e.code==='Space'||e.code==='Enter')&&(state==='menu'||state==='gameover')){AC.resume();begin();}
+});
+
+// ── Main loop ─────────────────────────────────────────────
+let lastTs=performance.now();
+function loop(ts){
+  requestAnimationFrame(loop);
+  const dt=clamp((ts-lastTs)/16.67,.05,3); lastTs=ts;
+
+  // MENU
+  if(state==='menu'){
+    frm++;
+    ctx.save();
+    // Temp zone for menu background
+    const savedZone=zoneIdx; zoneIdx=0;
+    drawBg(); zoneIdx=savedZone;
+    // Animate ship drifting on menu screen
+    const mx=CX+Math.sin(frm*.011)*100, my=H*.42+Math.cos(frm*.008)*50;
+    const mvx=Math.sin(frm*.011)*2, mvy=Math.cos(frm*.008)*1.5;
+    if(Math.random()<.05) addBubble(mx+rand(-10,10),my+rand(-5,5));
+    bubbles.forEach(b=>{
+      b.y+=b.vy; b.life--;
+      ctx.save(); ctx.globalAlpha=(b.life/b.ml)*b.alpha*.4;
+      ctx.strokeStyle='rgba(100,180,255,.5)'; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,Math.PI*2); ctx.stroke(); ctx.restore();
+    });
+    bubbles=bubbles.filter(b=>b.life>0);
+    drawShip(mx,my,mvx,mvy,0,0,frm);
+    ctx.restore(); return;
+  }
+
+  // GAME OVER (keep particles alive)
+  if(state==='gameover'){
+    ctx.save(); const sv=zoneIdx; zoneIdx=Math.min(zoneIdx,4); drawBg(); zoneIdx=sv;
+    for(let i=particles.length-1;i>=0;i--){
+      const p=particles[i];
+      p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=.04*dt; p.vx*=.97; p.life-=dt;
+      if(p.life<=0){particles.splice(i,1);continue;}
+      ctx.save(); ctx.globalAlpha=(p.life/p.ml)*.85;
+      ctx.fillStyle=p.col; ctx.shadowBlur=5; ctx.shadowColor=p.col;
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.sz/2,0,Math.PI*2); ctx.fill(); ctx.restore();
+    }
+    ctx.restore(); return;
+  }
+
+  // PLAYING
+  frm++;
+  survived+=dt/60;
+  const diveSpd=1.3+dist/300+(boostT>0?1.5:0);
+  dist+=diveSpd*dt*.5;
+  score+=diveSpd*dt*.9;
+
+  // Zone (identical to Deep Escape)
+  const nz=ZONES.findIndex(z=>dist<z.maxDist);
+  zoneIdx=nz<0?ZONES.length-1:nz;
+  if(zoneIdx!==lastZoneIdx){
+    lastZoneIdx=zoneIdx;
+    floatText(CX,H*.38,ZONES[zoneIdx].name,'rgba(68,170,255,.75)',18);
+    sfxZone();
+  }
+  updateDronePitch(dist);
+
+  // Powerup timers
+  if(cloakT>0)cloakT-=dt;
+  if(boostT>0)boostT-=dt;
+  if(shieldT>0)shieldT-=dt; else if(shieldT<0)shieldT+=dt;
+
+  // Shake
+  let sx=0,sy=0;
+  if(shakeMag>0){sx=(Math.random()-.5)*shakeMag;sy=(Math.random()-.5)*shakeMag;shakeMag=Math.max(0,shakeMag-1.3);}
+
+  // Ship follows mouse/touch (same formula as fish in Deep Escape)
+  const tX=touching?touchX:mouseX, tY=touching?touchY:mouseY;
+  const fdx=tX-shipX, fdy=tY-shipY;
+  const fDist=Math.sqrt(fdx*fdx+fdy*fdy)||1;
+  const shipSpd=3.4+(boostT>0?2.6:0);
+  if(fDist>16){
+    shipVx=lerp(shipVx,fdx/fDist*shipSpd,.13*dt);
+    shipVy=lerp(shipVy,fdy/fDist*shipSpd,.13*dt);
+  } else {shipVx*=.84;shipVy*=.84;}
+  shipX+=shipVx*dt; shipY+=shipVy*dt;
+  shipX=clamp(shipX,28,W-28); shipY=clamp(shipY,28,H-28);
+
+  // Engine bubbles (= fish bubbles)
+  if(Math.random()<.07) addBubble(shipX+rand(-8,8),shipY+rand(-4,4));
+
+  // UFO tractor beam (identical logic to hook in Deep Escape)
+  ufoAnger=Math.min(1,dist/900);
+  const uSpd=ZONES[zoneIdx].ufoSpd*(cloakT>0?.2:1); // cloak = confusion (= ink cloud)
+  const udx=shipX-ufoX, udy=shipY-ufoY;
+  const uDist=Math.sqrt(udx*udx+udy*udy)||1;
+  ufoVx=lerp(ufoVx,udx/uDist*uSpd,.058*dt);
+  ufoVy=lerp(ufoVy,udy/uDist*uSpd+.65,.038*dt); // always drifts down
+  if(cloakT>0){ufoVx+=rand(-.14,.14);ufoVy-=.22;} // cloak = ink confusion
+  ufoX+=ufoVx*dt; ufoY+=ufoVy*dt;
+  ufoX=clamp(ufoX,22,W-22);
+
+  // UFO taunts (= chef messages in Cluck & Run)
+  if(dist>80&&AC.currentTime-lastTauntTime>12&&Math.random()<.008){
+    const msg=randFrom(UFO_TAUNTS);
+    showTaunt(msg); lastTauntTime=AC.currentTime;
+    sfxBeam();
+  }
+
+  // UFO collision (same as hook)
+  const ufoDist=d2(shipX,shipY,ufoX,ufoY);
+  if(ufoDist<30&&shieldT>=0){
+    loseLife();
+    ufoX=shipX+(Math.random()-.5)*200; ufoY=shipY-200; ufoVx=0; ufoVy=0;
+  }
+
+  // Spawn
+  spawnTimer+=dt;
+  const spawnRate=Math.max(32,125-dist/12);
+  if(spawnTimer>=spawnRate){spawnTimer=0;if(Math.random()<.78)spawnObs();}
+  orbTimer+=dt;
+  if(orbTimer>=92){orbTimer=0;spawnOrb();}
+
+  // Obstacles (same as Deep Escape)
+  for(let i=obstacles.length-1;i>=0;i--){
+    const o=obstacles[i];
+    if(!o.alive){obstacles.splice(i,1);continue;}
+    o.x+=o.vx*dt; o.y+=o.vy*dt;
+    if(o.y<-80||o.x<-80||o.x>W+80||o.y>H+80){obstacles.splice(i,1);continue;}
+    if(shieldT<0) continue;
+    const od=d2(shipX,shipY,o.x,o.y);
+    if(od<o.r+14){
+      if(shieldT>0&&shieldT<300){sparkle(o.x,o.y,'#ffcc44');o.alive=false;score+=60;}
+      else{loseLife();o.alive=false;}
+    }
+  }
+
+  // Orbs (same as Deep Escape)
+  for(let i=orbs.length-1;i>=0;i--){
+    const o=orbs[i];
+    if(!o.alive){orbs.splice(i,1);continue;}
+    const od=d2(shipX,shipY,o.x,o.y);
+    if(od<26){
+      sfxCollect(); sparkle(o.x,o.y,o.col); orbs.splice(i,1);
+      if(o.type==='score'){const pts=Math.floor(80+dist*.12);score+=pts;floatText(o.x,o.y-30,'+'+pts,'#00ffcc',14);}
+      if(o.type==='cloak'){ cloakT=220; sfxPowerup(); floatText(o.x,o.y-30,'CLOAK ON 🫥','#cc88ff',13);}
+      if(o.type==='boost'){ boostT=260; sfxPowerup(); floatText(o.x,o.y-30,'BOOST 🚀','#00ddff',13);}
+      if(o.type==='shield'){shieldT=300; sfxPowerup(); floatText(o.x,o.y-30,'SHIELDS UP 🛡','#ffcc44',13);}
+    }
+  }
+
+  // Particles
+  for(let i=particles.length-1;i>=0;i--){
+    const p=particles[i];
+    p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=.04*dt; p.vx*=.97; p.life-=dt;
+    if(p.life<=0)particles.splice(i,1);
+  }
+  for(let i=bubbles.length-1;i>=0;i--){
+    const b=bubbles[i];
+    b.y+=b.vy*dt; b.x+=b.vx*dt; b.r+=.008*dt; b.life-=dt;
+    if(b.life<=0||b.y<-20)bubbles.splice(i,1);
+  }
+
+  updHUD();
+
+  // DRAW
+  ctx.save(); if(sx||sy)ctx.translate(sx,sy);
+
+  drawBg();
+  drawVisibility(); // darkness shrinks with depth (same as fish game lightR)
+
+  // Bubbles (= fish bubbles)
+  bubbles.forEach(b=>{
+    ctx.save(); ctx.globalAlpha=(b.life/b.ml)*b.alpha*.5;
+    ctx.strokeStyle='rgba(100,180,255,.55)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,Math.PI*2); ctx.stroke(); ctx.restore();
+  });
+
+  // Obstacles
+  obstacles.forEach(drawObs);
+
+  // Orbs
+  orbs.forEach(drawOrb);
+
+  // Cloak cloud (= ink cloud in fish game)
+  if(cloakT>0){
+    ctx.save(); ctx.globalAlpha=Math.min(.48,cloakT/80);
+    ctx.fillStyle='rgba(140,80,220,.38)';
+    ctx.shadowBlur=28; ctx.shadowColor='rgba(180,100,255,.4)';
+    ctx.beginPath(); ctx.arc(shipX,shipY,42+Math.sin(frm*.14)*8,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+
+  // Particles
+  particles.forEach(p=>{
+    ctx.save(); ctx.globalAlpha=(p.life/p.ml)*.85;
+    ctx.fillStyle=p.col; ctx.shadowBlur=6; ctx.shadowColor=p.col;
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.sz/2,0,Math.PI*2); ctx.fill(); ctx.restore();
+  });
+
+  // UFO beam line + UFO
+  drawUFO(ufoX,ufoY);
+
+  // Ship (on top)
+  drawShip(shipX,shipY,shipVx,shipVy,shieldT,cloakT,frm);
+
+  // Boost speed lines (= current boost lines in fish game)
+  if(boostT>0){
+    ctx.globalAlpha=.18; ctx.strokeStyle='#00ffcc'; ctx.lineWidth=1.5;
+    for(let i=0;i<7;i++){
+      const lx=rand(0,W),len=rand(40,110);
+      ctx.beginPath(); ctx.moveTo(lx,shipY+rand(-90,90));
+      ctx.lineTo(lx+len,shipY+rand(-22,22)); ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+  }
+
+  ctx.restore();
+}
+
+// ── CSS stars on start screen ─────────────────────────────
+function genStars(){
+  const bg=document.getElementById('stars-css');
+  for(let i=0;i<70;i++){
+    const s=document.createElement('div');
+    s.className='s-star';
+    const sz=rand(.6,3), x=rand(0,100), y=rand(0,100);
+    const dur=rand(1.5,5), delay=rand(0,6);
+    s.style.cssText=`width:${sz}px;height:${sz}px;left:${x}%;top:${y}%;
+      animation-duration:${dur}s;animation-delay:-${delay}s;opacity:.2`;
+    bg.appendChild(s);
+  }
+}
+
+// ── Init ──────────────────────────────────────────────────
+genStars(); initBg();
+document.getElementById('start-best').textContent=Math.floor(best);
+document.getElementById('hud-best-val').textContent=Math.floor(best)+' ly';
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
